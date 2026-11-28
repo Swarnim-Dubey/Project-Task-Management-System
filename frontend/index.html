@@ -1,0 +1,111 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow | Project Management</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="auth-wrapper">
+
+        <div class="auth-card">
+
+            <div class="logo">
+                <span>TF</span>
+                <h2>TaskFlow</h2>
+            </div>
+
+            <div id="login-form">
+
+                <h1>Welcome Back!</h1>
+
+                <p class="subtitle">
+                    Login to manage your projects and tasks.
+                </p>
+
+                <form onsubmit="login(event)">
+
+                    <label>Email Address</label>
+                    <input type="email"
+                           id="login-email"
+                           placeholder="Enter your email"
+                           required>
+
+                    <label>Password</label>
+                    <input type="password"
+                           id="login-password"
+                           placeholder="Enter your password"
+                           required>
+
+                    <button type="submit">Sign In</button>
+
+                </form>
+
+                <p class="switch-text">
+                    Don't have an account?
+                    <a href="#" onclick="showRegister(event)">
+                        Sign Up
+                    </a>
+                </p>
+
+            </div>
+
+
+            <div id="register-form" hidden>
+
+                <h1>Create Account</h1>
+
+                <p class="subtitle">
+                    Start managing your work efficiently.
+                </p>
+
+                <form onsubmit="register(event)">
+
+                    <label>Full Name</label>
+                    <input type="text"
+                           id="reg-name"
+                           placeholder="Enter your name"
+                           required>
+
+                    <label>Email Address</label>
+                    <input type="email"
+                           id="reg-email"
+                           placeholder="Enter your email"
+                           required>
+
+                    <label>Password</label>
+                    <input type="password"
+                           id="reg-password"
+                           placeholder="Create password"
+                           required>
+
+                    <button type="submit">Create Account</button>
+
+                </form>
+
+                <p class="switch-text">
+                    Already have an account?
+                    <a href="#" onclick="showLogin(event)">
+                        Sign In
+                    </a>
+                </p>
+
+            </div>
+
+        </div>
+
+        <p class="footer-text">
+            © 2026 TaskFlow. Manage work smarter.
+        </p>
+
+    </div>
+
+    <script src="app.js"></script>
+
+</body>
+</html>
