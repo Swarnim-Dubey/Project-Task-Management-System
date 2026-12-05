@@ -474,3 +474,221 @@ function updateProfile(event) {
 
     alert("Profile updated successfully!");
 }
+
+// ================= DASHBOARD =================
+
+function updateDashboard() {
+    const activeProjects = projects.filter(
+    p => String(p.status).trim().toLowerCase() === "in progress"
+);
+
+    const completedTasks = tasks.filter(
+        t => t.status.toLowerCase() === "completed"
+    );
+
+    const pendingTasks = tasks.filter(
+        t => t.status.toLowerCase() === "pending"
+    );
+
+    document.getElementById("dashboard-project-count").textContent =
+        activeProjects.length;
+
+    document.getElementById("dashboard-task-count").textContent =
+        tasks.length;
+
+    document.getElementById("dashboard-pending-count").textContent =
+        pendingTasks.length;
+
+    document.getElementById("dashboard-completed-count").textContent =
+        completedTasks.length;
+
+    const tableBody = document.getElementById("dashboard-projects-body");
+
+    if (!tableBody) return;
+
+    tableBody.innerHTML = "";
+
+    if (projects.length === 0) {
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="4">Your recent projects will appear here.</td>
+            </tr>
+        `;
+        return;
+    }
+
+    projects.slice(-5).reverse().forEach(project => {
+        const projectTasks = tasks.filter(
+            task => task.project === project.name
+        );
+
+        const completed = projectTasks.filter(
+            task => task.status.toLowerCase() === "completed"
+        ).length;
+
+        const progress = projectTasks.length
+            ? Math.round((completed / projectTasks.length) * 100)
+            : 0;
+
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td>${escapeHTML(project.name)}</td>
+            <td>${progress}%</td>
+            <td>${escapeHTML(project.status)}</td>
+            <td>${escapeHTML(project.endDate)}</td>
+        `;
+
+        tableBody.appendChild(row);
+    });
+}
+
+// Refresh dashboard whenever projects or tasks change
+const originalDisplayProjects = displayProjects;
+displayProjects = function () {
+    originalDisplayProjects();
+    updateDashboard();
+};
+
+const originalDisplayTasks = displayTasks;
+displayTasks = function () {
+    originalDisplayTasks();
+    updateDashboard();
+};
+
+// Initial dashboard update
+updateDashboard();
+
+// ================= KANBAN BOARD =================
+
+function displayKanbanBoard() {
+
+    const todoContainer = document.getElementById("todo-tasks");
+    const progressContainer = document.getElementById("progress-tasks");
+    const doneContainer = document.getElementById("done-tasks");
+
+    if (!todoContainer || !progressContainer || !doneContainer) {
+        return;
+    }
+
+    todoContainer.innerHTML = "";
+    progressContainer.innerHTML = "";
+    doneContainer.innerHTML = "";
+
+    let todoCount = 0;
+    let progressCount = 0;
+    let doneCount = 0;
+
+    tasks.forEach(task => {
+
+        const status = String(task.status).trim().toLowerCase();
+
+        const card = document.createElement("div");
+        card.className = "kanban-task-card";
+
+        card.innerHTML = `
+            <div class="kanban-card-top">
+                <span class="priority-badge ${String(task.priority).toLowerCase()}">
+                    ${escapeHTML(task.priority)}
+                </span>
+            </div>
+
+            <h4>${escapeHTML(task.title)}</h4>
+
+            <p>${escapeHTML(task.description)}</p>
+
+            <div class="kanban-card-details">
+                <span>📁 ${escapeHTML(task.project)}</span>
+                <span>👤 ${escapeHTML(task.assignee)}</span>
+                <span>📅 ${escapeHTML(task.dueDate)}</span>
+            </div>
+
+            <div class="kanban-card-actions">
+                <select onchange="changeTaskStatus(${task.id}, this.value)">
+                    <option value="Pending" ${status === "pending" ? "selected" : ""}>To Do</option>
+                    <option value="In Progress" ${status === "in progress" ? "selected" : ""}>In Progress</option>
+                    <option value="Completed" ${status === "completed" ? "selected" : ""}>Done</option>
+                </select>
+
+                <button class="edit-btn" onclick="editTask(${task.id})">Edit</button>
+                <button class="delete-btn" onclick="deleteTask(${task.id})">Delete</button>
+            </div>
+        `;
+
+        if (status === "pending") {
+            todoContainer.appendChild(card);
+            todoCount++;
+        } else if (status === "in progress") {
+            progressContainer.appendChild(card);
+            progressCount++;
+        } else if (status === "completed") {
+            doneContainer.appendChild(card);
+            doneCount++;
+        }
+    });
+
+    document.getElementById("todo-count").textContent = todoCount;
+    document.getElementById("progress-count").textContent = progressCount;
+    document.getElementById("done-count").textContent = doneCount;
+
+    if (todoCount === 0) {
+        todoContainer.innerHTML = "<p class='empty-kanban'>No tasks yet</p>";
+    }
+
+    if (progressCount === 0) {
+        progressContainer.innerHTML = "<p class='empty-kanban'>No tasks yet</p>";
+    }
+
+    if (doneCount === 0) {
+        doneContainer.innerHTML = "<p class='empty-kanban'>No tasks yet</p>";
+    }
+}
+
+// Change task status from Kanban board
+function changeTaskStatus(id, newStatus) {
+
+    tasks = tasks.map(task =>
+        task.id === id
+            ? { ...task, status: newStatus }
+            : task
+    );
+
+    displayTasks();
+    displayMyTasks();
+    updateDashboard();
+    displayKanbanBoard();
+}
+
+// Refresh Kanban after task operations
+const previousDisplayTasks = displayTasks;
+
+displayTasks = function () {
+    previousDisplayTasks();
+    displayKanbanBoard();
+};
+
+// Initial Kanban display
+displayKanbanBoard();
+
+// ================= FORGOT PASSWORD =================
+
+function showForgotPassword(event) {
+    event.preventDefault();
+
+    document.getElementById("login-form").hidden = true;
+    document.getElementById("register-form").hidden = true;
+
+    document.getElementById("forgot-password-form").hidden = false;
+}
+
+function resetPassword(event) {
+    event.preventDefault();
+
+    const email = document.getElementById("forgot-email").value;
+
+    document.getElementById("reset-message").textContent =
+        "If an account exists with " + email +
+        ", password reset instructions will be sent.";
+
+    document.getElementById("forgot-email").value = "";
+}
