@@ -1,0 +1,39 @@
+CREATE TABLE IF NOT EXISTS user (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    email TEXT UNIQUE NOT NULL,
+    password TEXT NOT NULL,
+    role TEXT NOT NULL,
+    job_role TEXT,
+    department TEXT
+);
+
+CREATE TABLE IF NOT EXISTS project (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    description TEXT,
+    start_date TEXT,
+    end_date TEXT,
+    status TEXT DEFAULT 'Pending',
+    created_by INTEGER NOT NULL,
+    FOREIGN KEY (created_by) REFERENCES user(id)
+);
+
+CREATE TABLE IF NOT EXISTS task (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    description TEXT,
+    status TEXT DEFAULT 'Pending',
+    priority TEXT DEFAULT 'Medium',
+    due_date TEXT,
+    project_id INTEGER NOT NULL,
+    assigned_to INTEGER,
+    FOREIGN KEY (project_id) REFERENCES project(id),
+    FOREIGN KEY (assigned_to) REFERENCES user(id)
+);
+
+CREATE TABLE IF NOT EXISTS session (
+    token TEXT PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES user(id)
+);
