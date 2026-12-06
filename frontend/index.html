@@ -46,6 +46,9 @@
 
                 </form>
 
+                <!-- the Google button is drawn here by setupGoogle() in app.js -->
+                <div id="google-button" class="google-button"></div>
+
                 <p class="switch-text">
                     Don't have an account?
                     <a href="#" onclick="showRegister(event)">
@@ -107,6 +110,8 @@
     </div>
 
     <script src="app.js"></script>
+    <!-- must come AFTER app.js: when it finishes loading it calls setupGoogle() -->
+    <script src="https://accounts.google.com/gsi/client" async defer onload="setupGoogle()"></script>
 
 </body>
 </html>

@@ -1,3 +1,8 @@
+import os
+
+# Google sign-in: the Client ID from Google Cloud Console (see README).
+GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
+
 STATUS_LIST = ["Pending", "In Progress", "Completed"]
 PRIORITY_LIST = ["Low", "Medium", "High"]
 

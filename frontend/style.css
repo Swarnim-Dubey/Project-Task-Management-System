@@ -706,3 +706,10 @@ td select {
 .task-card[draggable="true"] { cursor: grab; }
 .task-card.dragging { opacity: 0.4; }
 .drag-over { outline: 2px dashed #6366f1; outline-offset: -4px; }
+
+/* Google sign-in button */
+.google-button {
+    display: flex;
+    justify-content: center;
+    margin-top: 16px;
+}

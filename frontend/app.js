@@ -27,7 +27,7 @@ async function api(method, path, body) {
 
     if (!response.ok) {
         // token is wrong or expired -> go back to the login page
-        if (response.status === 401 && path !== "/auth/login") {
+        if (response.status === 401 && path !== "/auth/login" && path !== "/auth/google") {
             localStorage.clear();
             window.location.href = "index.html";
         }
@@ -146,6 +146,41 @@ async function register(event) {
 
         alert("Account created! Your role is: " + data.role + ". Please login now.");
         showLogin(event);
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+
+// ---------- Google sign-in ----------
+
+async function setupGoogle() {
+    const box = document.getElementById("google-button");
+    if (box === null) return;   // not on the login page
+
+    try {
+        const config = await api("GET", "/config");
+        if (!config.google_client_id) return;   // server has no Client ID, so no button
+
+        google.accounts.id.initialize({
+            client_id: config.google_client_id,
+            callback: handleGoogleLogin
+        });
+        google.accounts.id.renderButton(box, { theme: "outline", size: "large", width: 280 });
+    } catch (error) {
+        console.error("Google sign-in could not start:", error);
+    }
+}
+
+async function handleGoogleLogin(response) {
+    // response.credential is the signed token Google gave us; the server checks it
+    try {
+        const data = await api("POST", "/auth/google", { credential: response.credential });
+
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("user", JSON.stringify(data.user));
+
+        window.location.href = "app.html";
     } catch (error) {
         alert(error.message);
     }

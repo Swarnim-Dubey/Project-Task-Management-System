@@ -2,10 +2,11 @@ CREATE TABLE IF NOT EXISTS user (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
     email TEXT UNIQUE NOT NULL,
-    password TEXT NOT NULL,
+    password TEXT,
     role TEXT NOT NULL,
     job_role TEXT,
-    department TEXT
+    department TEXT,
+    google_id TEXT UNIQUE
 );
 
 CREATE TABLE IF NOT EXISTS project (

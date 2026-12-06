@@ -1,6 +1,11 @@
 import base64
 import bcrypt
 from fastapi import APIRouter, Header, HTTPException
+from fastapi.concurrency import run_in_threadpool
+from google.oauth2 import id_token
+from google.auth.exceptions import TransportError
+from google.auth.transport import requests as google_requests
+from core.config import GOOGLE_CLIENT_ID
 from db.database import conn
 from core.dependencies import get_logged_in_user, check_admin
 from core.utils import clean_email
@@ -60,7 +65,8 @@ async def login_user(data: dict):
     if user is None:
         raise HTTPException(status_code=401, detail="Wrong email or password")
 
-    if not bcrypt.checkpw(password.encode(), user["password"].encode()):
+    # a user who only uses Google has no password
+    if user["password"] is None or not bcrypt.checkpw(password.encode(), user["password"].encode()):
         raise HTTPException(status_code=401, detail="Wrong email or password")
 
     # make a random token (bcrypt salt is random, base64 makes it safe to send)
@@ -81,6 +87,73 @@ async def login_user(data: dict):
             "department": user["department"],
         },
     }
+
+
+@router.get("/config")
+async def get_config():
+    # the login page asks for this so the Client ID is not hardcoded in app.js
+    return {"google_client_id": GOOGLE_CLIENT_ID}
+
+
+@router.post("/auth/google")
+async def login_with_google(data: dict):
+    credential = data.get("credential")
+    if not credential or not GOOGLE_CLIENT_ID:
+        raise HTTPException(status_code=400, detail="Google sign-in is not set up on the server")
+
+    # Google signed this token. This checks the signature, the expiry and that
+    # it was made for OUR client id. Never trust the token without this check.
+    try:
+        info = await run_in_threadpool(
+            id_token.verify_oauth2_token,
+            credential,
+            google_requests.Request(),
+            GOOGLE_CLIENT_ID,
+            10,  # allow 10 seconds of clock difference
+        )
+    except ValueError:
+        raise HTTPException(status_code=401, detail="Invalid Google token")
+    except TransportError:
+        # the server could not download Google's public keys (no internet, firewall...)
+        raise HTTPException(status_code=503, detail="Could not reach Google to check your sign-in. Try again.")
+
+    if not info.get("email_verified"):
+        raise HTTPException(status_code=401, detail="Your Google email is not verified")
+
+    email = clean_email(info["email"])
+    google_id = info["sub"]  # Google's permanent id for this person
+    name = info.get("name") or email
+
+    user = conn.execute(
+        "SELECT * FROM user WHERE google_id = ? OR lower(email) = ?", (google_id, email)
+    ).fetchone()
+
+    if user is None:
+        # same rule as sign up: first user becomes Admin, everyone after is a Member
+        total = conn.execute("SELECT COUNT(*) FROM user").fetchone()[0]
+        role = "Admin" if total == 0 else "Member"
+        cur = conn.execute(
+            "INSERT INTO user (name, email, password, role, google_id) VALUES (?, ?, NULL, ?, ?)",
+            (name, email, role, google_id),
+        )
+        conn.commit()
+        user_id = cur.lastrowid
+    else:
+        user_id = user["id"]
+        if user["google_id"] is None:
+            # this email already has an account: link the Google account to it
+            conn.execute("UPDATE user SET google_id = ? WHERE id = ?", (google_id, user_id))
+            conn.commit()
+
+    # same kind of token as /auth/login
+    token = base64.b64encode(bcrypt.gensalt()).decode()
+    conn.execute("INSERT INTO session (token, user_id) VALUES (?, ?)", (token, user_id))
+    conn.commit()
+
+    me = conn.execute(
+        "SELECT id, name, email, role, job_role, department FROM user WHERE id = ?", (user_id,)
+    ).fetchone()
+    return {"message": "User logged in successfully", "token": token, "user": dict(me)}
 
 
 @router.get("/auth/me")
