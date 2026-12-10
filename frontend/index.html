@@ -1,49 +1,51 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TaskFlow | Project Management</title>
-
+    <title>TaskFlow | Sign In</title>
     <link rel="stylesheet" href="style.css">
 </head>
+<body class="auth-body">
 
-<body>
+<div class="auth-page">
 
-    <div class="auth-wrapper">
+    <!-- left: brand -->
+    <section class="auth-brand">
+        <div class="brand-logo"><span>✓</span> TaskFlow</div>
+        <p class="brand-tag">Plan • Collaborate • Achieve</p>
 
-        <div class="auth-card">
+        <h2>Turn Your Ideas<br>Into Progress</h2>
+        <p class="brand-text">A modern project and task management system for your team.</p>
 
-            <div class="logo">
-                <span>TF</span>
-                <h2>TaskFlow</h2>
-            </div>
+        <ul class="brand-points">
+            <li>Projects with live progress</li>
+            <li>Kanban board for every task</li>
+            <li>Your own workspace and dashboard</li>
+        </ul>
+    </section>
 
+    <!-- right: forms -->
+    <section class="auth-panel">
+        <div class="auth-box">
+
+            <!-- LOGIN -->
             <div id="login-form">
+                <h1>Welcome Back 👋</h1>
+                <p class="subtitle">Sign in to your account</p>
 
-                <h1>Welcome Back!</h1>
+                <form class="auth-form" onsubmit="login(event)">
+                    <label for="login-email">Email Address</label>
+                    <input type="email" id="login-email" placeholder="you@example.com" required>
 
-                <p class="subtitle">
-                    Login to manage your projects and tasks.
-                </p>
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" placeholder="Enter your password" required>
 
-                <form onsubmit="login(event)">
-
-                    <label>Email Address</label>
-                    <input type="email"
-                           id="login-email"
-                           placeholder="Enter your email"
-                           required>
-
-                    <label>Password</label>
-                    <input type="password"
-                           id="login-password"
-                           placeholder="Enter your password"
-                           required>
+                    <p class="forgot-password">
+                        <a href="#" onclick="showForgotPassword(event)">Forgot Password?</a>
+                    </p>
 
                     <button type="submit">Sign In</button>
-
                 </form>
 
                 <!-- the Google button is drawn here by setupGoogle() in app.js -->
@@ -55,53 +57,52 @@
                         Sign Up
                     </a>
                 </p>
-
             </div>
 
+            <!-- FORGOT PASSWORD -->
+            <div id="forgot-password-form" hidden>
+                <h1>Forgot Password?</h1>
+                <p class="subtitle">Enter your registered email and we will send you a reset link.</p>
 
-            <div id="register-form" hidden>
+                <form class="auth-form" onsubmit="resetPassword(event)">
+                    <label for="forgot-email">Email Address</label>
+                    <input type="email" id="forgot-email" placeholder="you@example.com" required>
 
-                <h1>Create Account</h1>
-
-                <p class="subtitle">
-                    Start managing your work efficiently.
-                    The first account created becomes the Admin.
-                </p>
-
-                <form onsubmit="register(event)">
-
-                    <label>Full Name</label>
-                    <input type="text"
-                           id="reg-name"
-                           placeholder="Enter your name"
-                           required>
-
-                    <label>Email Address</label>
-                    <input type="email"
-                           id="reg-email"
-                           placeholder="Enter your email"
-                           required>
-
-                    <label>Password</label>
-                    <input type="password"
-                           id="reg-password"
-                           placeholder="Create password"
-                           required>
-
-                    <button type="submit">Create Account</button>
-
+                    <button type="submit">Send Reset Link</button>
                 </form>
 
-                <p class="switch-text">
-                    Already have an account?
-                    <a href="#" onclick="showLogin(event)">
-                        Sign In
-                    </a>
-                </p>
+                <p id="reset-message" class="form-message"></p>
 
+                <p class="switch-text">Remember your password?
+                    <a href="#" onclick="showLogin(event)">Back to Login</a>
+                </p>
+            </div>
+
+            <!-- REGISTER -->
+            <div id="register-form" hidden>
+                <h1>Create Account</h1>
+                <p class="subtitle">Join your team's workspace.</p>
+
+                <form class="auth-form" onsubmit="register(event)">
+                    <label for="reg-name">Full Name</label>
+                    <input type="text" id="reg-name" placeholder="Enter your name" required>
+
+                    <label for="reg-email">Email Address</label>
+                    <input type="email" id="reg-email" placeholder="you@example.com" required>
+
+                    <label for="reg-password">Password</label>
+                    <input type="password" id="reg-password" placeholder="At least 6 characters" required>
+
+                    <button type="submit">Create Account</button>
+                </form>
+
+                <p class="switch-text">Already have an account?
+                    <a href="#" onclick="showLogin(event)">Sign In</a>
+                </p>
             </div>
 
         </div>
+    </section>
 
         <p class="footer-text">
             © 2026 TaskFlow. Manage work smarter.
@@ -113,5 +114,6 @@
     <!-- must come AFTER app.js: when it finishes loading it calls setupGoogle() -->
     <script src="https://accounts.google.com/gsi/client" async defer onload="setupGoogle()"></script>
 
+<script src="app.js"></script>
 </body>
 </html>

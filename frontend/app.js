@@ -62,12 +62,13 @@ function isAdmin() {
 
 // title shown at the top of each page
 const PAGE_TITLES = {
-    "dashboard": "Dashboard Overview",
-    "projects": "Projects",
-    "tasks": "Task Board",
+    "dashboard": "Dashboard",
+    "projects": "My Projects",
+    "team-projects": "Team Projects",
+    "tasks": "Kanban Board",
     "team": "Team Members",
     "my-tasks": "My Tasks",
-    "profile": "My Profile"
+    "profile": "Profile & Settings"
 };
 
 // today's date as YYYY-MM-DD (same format as the due dates)
@@ -97,18 +98,27 @@ function statusClass(status) {
 
 // ================= LOGIN / REGISTER (index.html) =================
 
-function showRegister(event) {
-    event.preventDefault();
-
-    document.getElementById("login-form").hidden = true;
-    document.getElementById("register-form").hidden = false;
+function showForm(id) {
+    ["login-form", "register-form", "forgot-password-form"].forEach(f => {
+        document.getElementById(f).hidden = (f !== id);
+    });
 }
 
-function showLogin(event) {
-    event.preventDefault();
+function showRegister(event) { event.preventDefault(); showForm("register-form"); }
+function showLogin(event) { event.preventDefault(); showForm("login-form"); }
+function showForgotPassword(event) { event.preventDefault(); showForm("forgot-password-form"); }
 
-    document.getElementById("register-form").hidden = true;
-    document.getElementById("login-form").hidden = false;
+async function resetPassword(event) {
+    event.preventDefault();
+    try {
+        await api("POST", "/auth/forgot-password", {
+            email: document.getElementById("forgot-email").value
+        });
+    } catch (error) {
+        // same message either way, so nobody can tell which emails exist
+    }
+    document.getElementById("reset-message").textContent =
+        "If this email is registered, a reset link has been sent.";
 }
 
 async function login(event) {
@@ -226,6 +236,7 @@ async function startApp() {
     }
 
     fillProfileForm();
+    setupBoardDrop();
 
     showSection("dashboard", document.querySelector(".nav-item"));
 
@@ -287,67 +298,64 @@ async function logout() {
 
 // numbers and recent projects on the dashboard
 async function updateDashboard() {
-    let totalProjects = projects.length;
-    let totalTasks = tasks.length;
-    let pendingTasks = tasks.filter(t => t.status === "Pending").length;
-    let totalMembers = teamMembers.length;
+    const user = getUser();
 
-    // the admin gets these numbers from the backend admin dashboard
-    if (isAdmin()) {
-        const data = await api("GET", "/dashboard/admin");
-        totalProjects = data.total_projects;
-        totalTasks = data.total_tasks;
-        pendingTasks = data.tasks_by_status["Pending"];
-        totalMembers = data.total_users;
-    }
+    // admin sees everything, a member sees their own tasks
+    const mine = isAdmin() ? tasks : tasks.filter(t => t.assigned_to === user.id);
 
-    document.getElementById("stat-projects").textContent = totalProjects;
-    document.getElementById("stat-tasks").textContent = totalTasks;
-    document.getElementById("stat-pending").textContent = pendingTasks;
-    document.getElementById("stat-members").textContent = totalMembers;
+    const done = mine.filter(t => t.status === "Completed").length;
+    const inProgress = mine.filter(t => t.status === "In Progress").length;
+    const pending = mine.filter(t => t.status === "Pending").length;
+    const overdue = mine.filter(t => isOverdue(t));
 
-    const tableBody = document.getElementById("recent-projects-body");
-    tableBody.innerHTML = "";
+    document.getElementById("dash-projects").textContent = projects.length;
+    document.getElementById("dash-tasks").textContent = mine.length;
+    document.getElementById("dash-completed").textContent = done;
+    document.getElementById("dash-overdue").textContent = overdue.length;
 
-    // last 5 projects, newest first
-    const recent = projects.slice(-5).reverse();
+    const hour = new Date().getHours();
+    const hello = hour < 12 ? "Good Morning" : hour < 18 ? "Good Afternoon" : "Good Evening";
+    document.getElementById("greeting").textContent = hello + ", " + user.name.split(" ")[0] + "!";
 
-    recent.forEach(project => {
-        const row = document.createElement("tr");
+    // donut chart
+    const total = mine.length;
+    const a = total ? done * 100 / total : 0;
+    const b = total ? a + inProgress * 100 / total : 0;
+    document.getElementById("donut").style.background =
+        "conic-gradient(#10b981 0 " + a + "%, #3b82f6 " + a + "% " + b + "%, #e5e7eb " + b + "% 100%)";
+    document.getElementById("donut-percent").textContent = Math.round(a) + "%";
+    document.getElementById("legend-done").textContent = done;
+    document.getElementById("legend-progress").textContent = inProgress;
+    document.getElementById("legend-pending").textContent = pending;
 
-        row.innerHTML = `
-            <td>${escapeHTML(project.name)}</td>
-            <td>${project.progress}%</td>
-            <td><span class="status ${statusClass(project.status)}">${escapeHTML(project.status)}</span></td>
-            <td>${escapeHTML(project.end_date)}</td>
-        `;
+    // last 3 projects, newest first
+    const recent = document.getElementById("recent-projects-list");
+    recent.innerHTML = projects.slice(-3).reverse().map(p => `
+        <li><div><strong>${escapeHTML(p.name)}</strong><small>${escapeHTML(p.status)}</small></div>
+            <div class="bar"><i style="width:${p.progress}%"></i></div><b>${p.progress}%</b></li>
+    `).join("") || '<li class="empty-note">No projects yet</li>';
 
-        tableBody.appendChild(row);
-    });
+    // next deadlines (not completed, not late)
+    const upcoming = mine
+        .filter(t => t.status !== "Completed" && t.due_date && t.due_date >= today())
+        .sort((x, y) => x.due_date.localeCompare(y.due_date))
+        .slice(0, 4);
+    document.getElementById("upcoming-list").innerHTML = upcoming.map(t => `
+        <li><div><strong>${escapeHTML(t.title)}</strong><small>${escapeHTML(t.project_name)}</small></div>
+            <b>${escapeHTML(t.due_date)}</b></li>
+    `).join("") || '<li class="empty-note">No upcoming deadlines</li>';
 
-    // tasks that are late and not completed
+    // late tasks
     const overdueBody = document.getElementById("overdue-tasks-body");
-    overdueBody.innerHTML = "";
-
-    const lateTasks = tasks.filter(task => isOverdue(task));
-
-    lateTasks.forEach(task => {
-        const row = document.createElement("tr");
-
-        row.innerHTML = `
+    overdueBody.innerHTML = overdue.map(task => `
+        <tr>
             <td>${escapeHTML(task.title)}</td>
             <td>${escapeHTML(task.project_name)}</td>
             <td>${escapeHTML(task.assignee_name) || "Unassigned"}</td>
             <td>${escapeHTML(task.due_date)}${overdueTag(task)}</td>
             <td><span class="status ${statusClass(task.status)}">${escapeHTML(task.status)}</span></td>
-        `;
-
-        overdueBody.appendChild(row);
-    });
-
-    if (lateTasks.length === 0) {
-        overdueBody.innerHTML = '<tr><td colspan="5">No overdue tasks</td></tr>';
-    }
+        </tr>
+    `).join("") || '<tr><td colspan="5">No overdue tasks</td></tr>';
 }
 
 
@@ -1039,23 +1047,21 @@ function statusOptions(current) {
 }
 
 // Put every task in the column of its status
-function displayBoard(list) {
-    const columns = [
-        { status: "Pending", box: "board-pending", title: "board-title-pending" },
-        { status: "In Progress", box: "board-progress", title: "board-title-progress" },
-        { status: "Completed", box: "board-completed", title: "board-title-completed" }
-    ];
+const BOARD_COLUMNS = [
+    { status: "Pending", box: "todo-tasks", count: "todo-count" },
+    { status: "In Progress", box: "progress-tasks", count: "progress-count" },
+    { status: "Completed", box: "done-tasks", count: "done-count" }
+];
 
+function displayBoard(list) {
     const user = getUser();
 
-    columns.forEach(column => {
+    BOARD_COLUMNS.forEach(column => {
         const box = document.getElementById(column.box);
         box.innerHTML = "";
 
         const columnTasks = list.filter(task => task.status === column.status);
-
-        document.getElementById(column.title).textContent =
-            column.status + " (" + columnTasks.length + ")";
+        document.getElementById(column.count).textContent = columnTasks.length;
 
         if (columnTasks.length === 0) {
             box.innerHTML = '<p class="empty-note">No tasks</p>';
@@ -1064,7 +1070,11 @@ function displayBoard(list) {
         columnTasks.forEach(task => {
             const card = document.createElement("div");
             card.className = "task-card";
+
+            // admin can move any task, a member only their own tasks
             const canMove = isAdmin() || task.assigned_to === user.id;
+            let statusBox = "";
+
             if (canMove) {
                 card.draggable = true;
                 card.addEventListener("dragstart", e => {
@@ -1072,14 +1082,17 @@ function displayBoard(list) {
                     card.classList.add("dragging");
                 });
                 card.addEventListener("dragend", () => card.classList.remove("dragging"));
-            }        
-            
-            // admin can move any task, a member only their own tasks
-            let statusBox = "";
-            if (isAdmin() || task.assigned_to === user.id) {
+
                 statusBox = `<select onchange="changeTaskStatus(${task.id}, this.value)">
                     ${statusOptions(task.status)}
                 </select>`;
+            }
+
+            let adminButtons = "";
+            if (isAdmin()) {
+                adminButtons = `
+                    <button class="edit-btn" onclick="editTask(${task.id})">Edit</button>
+                    <button class="delete-btn" onclick="deleteTask(${task.id})">Delete</button>`;
             }
 
             card.innerHTML = `
@@ -1090,6 +1103,7 @@ function displayBoard(list) {
                 <p><span class="priority-tag priority-${escapeHTML(task.priority)}">${escapeHTML(task.priority)}</span></p>
                 ${statusBox}
                 <button class="view-btn" onclick="viewTask(${task.id})">View</button>
+                ${adminButtons}
             `;
 
             box.appendChild(card);
@@ -1097,30 +1111,25 @@ function displayBoard(list) {
     });
 }
 
+// dropping a card on a column saves the new status in the database
 function setupBoardDrop() {
-    const zones = {
-        "board-pending": "Pending",
-        "board-progress": "In Progress",
-        "board-completed": "Completed"
-    };
+    BOARD_COLUMNS.forEach(column => {
+        const area = document.getElementById(column.box).parentElement;
 
-    Object.keys(zones).forEach(boxId => {
-        const column = document.getElementById(boxId).parentElement;
-
-        column.addEventListener("dragover", e => {
+        area.addEventListener("dragover", e => {
             e.preventDefault();
-            column.classList.add("drag-over");
+            area.classList.add("drag-over");
         });
-        column.addEventListener("dragleave", () => column.classList.remove("drag-over"));
-        column.addEventListener("drop", e => {
+        area.addEventListener("dragleave", () => area.classList.remove("drag-over"));
+        area.addEventListener("drop", e => {
             e.preventDefault();
-            column.classList.remove("drag-over");
+            area.classList.remove("drag-over");
 
             const id = e.dataTransfer.getData("text/plain");
             const task = tasks.find(t => t.id == id);
-            if (task && task.status === zones[boxId]) return; 
+            if (task && task.status === column.status) return;
 
-            changeTaskStatus(id, zones[boxId]);
+            changeTaskStatus(id, column.status);
         });
     });
 }
