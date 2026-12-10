@@ -1,27 +1,25 @@
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>TaskFlow | Admin Dashboard</title>
-
+    <title>TaskFlow | My Workspace</title>
     <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
-
 <div class="dashboard-layout">
 
-    <!-- Sidebar -->
+    <!-- SIDEBAR -->
     <aside class="sidebar">
-
         <div class="logo">
             <span>TF</span>
             <h2>TaskFlow</h2>
         </div>
 
-        <p class="menu-heading">MENU</p>
+        <p class="menu-heading">WORKSPACE</p>
 
         <nav>
             <button class="nav-item active"
@@ -31,17 +29,12 @@
 
             <button class="nav-item"
                 onclick="showSection('projects', this)">
-                <span>▣</span> Projects
+                <span>▣</span> My Projects
             </button>
 
             <button class="nav-item"
-                onclick="showSection('tasks', this)">
-                <span>✓</span> Task Board
-            </button>
-
-            <button class="nav-item"
-                onclick="showSection('team', this)">
-                <span>♙</span> Team Members
+                onclick="showSection('team-projects', this)">
+                <span>♧</span> Team Projects
             </button>
 
             <button class="nav-item"
@@ -50,8 +43,20 @@
             </button>
 
             <button class="nav-item"
+                onclick="showSection('tasks', this)">
+                <span>✓</span> Kanban Board
+            </button>
+
+            <p class="menu-heading">ACCOUNT</p>
+
+            <button class="nav-item"
+                onclick="showSection('team', this)">
+                <span>♙</span> Team Members
+            </button>
+
+            <button class="nav-item"
                 onclick="showSection('profile', this)">
-                <span>⚙</span> Profile
+                <span>⚙</span> Profile & Settings
             </button>
         </nav>
 
@@ -60,28 +65,24 @@
                 ↪ Logout
             </button>
         </div>
-
     </aside>
 
 
-    <!-- Main Content -->
+    <!-- MAIN CONTENT -->
     <main class="main-content">
 
         <header class="topbar">
-
             <div>
-                <h2 id="page-title">Dashboard Overview</h2>
-                <p>Welcome back! Here's what's happening today.</p>
+                <h2 id="page-title">Dashboard</h2>
+                <p>Manage your projects and stay productive.</p>
             </div>
-
             <div class="admin-info">
-                <div class="avatar" id="user-avatar">A</div>
+                <div class="avatar" id="user-avatar">U</div>
                 <div>
-                    <strong id="user-name">Admin</strong>
-                    <p id="user-role">Administrator</p>
+                    <strong id="user-name">User</strong>
+                    <p id="user-role">Member</p>
                 </div>
             </div>
-
         </header>
 
         <!-- Details box (opens when you click a View button) -->
@@ -94,196 +95,172 @@
         </div>
 
 
-        <!-- Dashboard Section -->
+        <!-- DASHBOARD -->
         <section id="dashboard" class="content-section">
 
-            <div class="welcome-banner">
-                <div>
-                    <h1>Welcome to TaskFlow!</h1>
-                    <p>Manage your projects and tasks in one place.</p>
-                </div>
-                <span class="welcome-icon">✦</span>
+            <div class="dash-greeting">
+                <h1 id="greeting">Welcome!</h1>
+                <p>Here's what's happening with your projects today.</p>
             </div>
 
             <div class="stats-grid">
-
-                <div class="stat-card">
-                    <div class="stat-icon purple">▣</div>
-                    <p>Total Projects</p>
-                    <h2 id="stat-projects">0</h2>
-                    <small>All projects</small>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-icon blue">✓</div>
-                    <p>Total Tasks</p>
-                    <h2 id="stat-tasks">0</h2>
-                    <small>Across all projects</small>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-icon orange">◷</div>
-                    <p>Pending Tasks</p>
-                    <h2 id="stat-pending">0</h2>
-                    <small>Need attention</small>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-icon green">♙</div>
-                    <p>Team Members</p>
-                    <h2 id="stat-members">0</h2>
-                    <small>Active members</small>
-                </div>
-
+                <div class="stat-card"><div class="stat-icon purple">▣</div><p>Total Projects</p><h2 id="dash-projects">0</h2></div>
+                <div class="stat-card"><div class="stat-icon blue">✓</div><p>Total Tasks</p><h2 id="dash-tasks">0</h2></div>
+                <div class="stat-card"><div class="stat-icon green">✔</div><p>Completed</p><h2 id="dash-completed">0</h2></div>
+                <div class="stat-card"><div class="stat-icon red">◷</div><p>Overdue</p><h2 id="dash-overdue">0</h2></div>
             </div>
 
-
-            <div class="section-heading">
-                <h2>Recent Projects</h2>
-                <button class="primary-btn"
-                    onclick="showSection('projects')">
-                    View All
-                </button>
+            <div class="dash-grid">
+                <div class="panel">
+                    <h3>Task Progress</h3>
+                    <div class="donut-wrap">
+                        <div id="donut" class="donut"><span id="donut-percent">0%</span></div>
+                        <ul class="legend">
+                            <li><i class="dot green-dot"></i> Completed <b id="legend-done">0</b></li>
+                            <li><i class="dot blue-dot"></i> In Progress <b id="legend-progress">0</b></li>
+                            <li><i class="dot grey-dot"></i> Pending <b id="legend-pending">0</b></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="panel">
+                    <div class="panel-head"><h3>Recent Projects</h3>
+                        <a href="#" onclick="showSection('projects'); return false;">View All</a></div>
+                    <ul id="recent-projects-list" class="plain-list"></ul>
+                </div>
+                <div class="panel">
+                    <h3>Upcoming Deadlines</h3>
+                    <ul id="upcoming-list" class="plain-list"></ul>
+                </div>
             </div>
 
+            <div class="section-heading"><h2>Overdue Tasks</h2></div>
             <div class="table-container">
-
                 <table>
-                    <thead>
-                        <tr>
-                            <th>Project Name</th>
-                            <th>Progress</th>
-                            <th>Status</th>
-                            <th>Deadline</th>
-                        </tr>
-                    </thead>
-
-                    <tbody id="recent-projects-body"></tbody>
-
-                </table>
-
-            </div>
-
-
-            <div class="section-heading">
-                <h2>Overdue Tasks</h2>
-            </div>
-
-            <div class="table-container">
-
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Task</th>
-                            <th>Project</th>
-                            <th>Assigned To</th>
-                            <th>Due Date</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-
+                    <thead><tr><th>Task</th><th>Project</th><th>Assigned To</th><th>Due Date</th><th>Status</th></tr></thead>
                     <tbody id="overdue-tasks-body"></tbody>
-
                 </table>
-
             </div>
 
         </section>
 
 
-<!-- PROJECTS SECTION -->
+        <!-- MY PROJECTS -->
+        <section id="projects" class="content-section" hidden>
 
-<section id="projects" class="content-section">
+            <div class="section-header">
+                <div>
+                    <h2>My Projects</h2>
+                    <p>Create and manage your personal projects.</p>
+                </div>
 
-    <div class="section-header">
-        <div>
-            <h2>Projects Management</h2>
-            <p>Manage and track all your projects.</p>
-        </div>
-
-        <button class="primary-btn admin-only" onclick="openProjectForm()">
-            + Create Project
-        </button>
-    </div>
-
-    <!-- Project Form -->
-    <div id="project-form-container" class="project-form-container"
-         style="display: none;">
-
-        <h3 id="project-form-title">Create New Project</h3>
-
-        <form id="project-form" onsubmit="saveProject(event)">
-
-            <label>Project Name</label>
-            <input type="text" id="project-name"
-                   placeholder="Enter project name" required>
-
-            <label>Description</label>
-            <textarea id="project-description"
-                      placeholder="Enter project description"
-                      required></textarea>
-
-            <label>Start Date</label>
-            <input type="date" id="project-start-date" required>
-
-            <label>End Date</label>
-            <input type="date" id="project-end-date" required>
-
-            <label>Project Status</label>
-            <select id="project-status" required>
-                <option value="Pending">Pending</option>
-                <option value="In Progress">In Progress</option>
-                <option value="Completed">Completed</option>
-            </select>
-
-            <div class="form-buttons">
-                <button type="submit" class="primary-btn">
-                    Save Project
-                </button>
-
-                <button type="button" class="cancel-btn"
-                        onclick="closeProjectForm()">
-                    Cancel
+                <button class="primary-btn admin-only" onclick="openProjectForm()">
+                    + Create Project
                 </button>
             </div>
 
-        </form>
-    </div>
+            <div id="project-form-container"
+                class="project-form-container"
+                style="display:none;">
 
-    <!-- Projects Table -->
-    <div class="table-container">
-        <table>
-            <thead>
-                <tr>
-                    <th>Project Name</th>
-                    <th>Description</th>
-                    <th>Start Date</th>
-                    <th>End Date</th>
-                    <th>Status</th>
-                    <th>Progress</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
+                <h3 id="project-form-title">Create New Project</h3>
 
-            <tbody id="projects-table-body">
-                <!-- Projects will appear here -->
-            </tbody>
-        </table>
-    </div>
+                <form id="project-form" onsubmit="saveProject(event)">
 
-</section>
+                    <label>Project Name</label>
+                    <input type="text" id="project-name"
+                        placeholder="Enter project name" required>
+
+                    <label>Description</label>
+                    <textarea id="project-description"
+                        placeholder="Enter project description"
+                        required></textarea>
+
+                    <label>Start Date</label>
+                    <input type="date" id="project-start-date" required>
+
+                    <label>End Date</label>
+                    <input type="date" id="project-end-date" required>
+
+                    <label>Project Status</label>
+                    <select id="project-status" required>
+                        <option value="Pending">Pending</option>
+                        <option value="In Progress">In Progress</option>
+                        <option value="Completed">Completed</option>
+                    </select>
+
+                    <div class="form-buttons">
+                        <button type="submit" class="primary-btn">
+                            Save Project
+                        </button>
+                        <button type="button" class="cancel-btn"
+                            onclick="closeProjectForm()">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Project Name</th>
+                            <th>Description</th>
+                            <th>Start Date</th>
+                            <th>End Date</th>
+                            <th>Status</th>
+                            <th>Progress</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="projects-table-body"></tbody>
+                </table>
+            </div>
+        </section>
 
 
-       
+        <!-- TEAM PROJECTS -->
+        <section id="team-projects" class="content-section" hidden>
 
-        <!-- Tasks Section -->
+            <div class="section-header">
+                <div>
+                    <h2>Team Projects</h2>
+                    <p>Projects shared with you by your team.</p>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Project Name</th>
+                            <th>Project Owner</th>
+                            <th>Members</th>
+                            <th>Status</th>
+                            <th>Deadline</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="5">
+                                Shared team projects will appear here
+                                when connected to the backend.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+
+        <!-- TASK MANAGEMENT / KANBAN -->
         
-<section id="tasks" class="content-section">
+<section id="tasks" class="content-section" hidden>
 
     <div class="section-header">
         <div>
-            <h2>Tasks Management</h2>
-            <p>Create, assign and manage your tasks.</p>
+            <h2>Kanban Board</h2>
+            <p>Organize and track your tasks visually.</p>
         </div>
 
         <button class="primary-btn admin-only" onclick="openTaskForm()">
@@ -291,9 +268,10 @@
         </button>
     </div>
 
-    <!-- Task Form -->
-    <div id="task-form-container" class="project-form-container"
-         style="display: none;">
+    <!-- TASK FORM -->
+    <div id="task-form-container"
+        class="project-form-container"
+        style="display:none;">
 
         <h3 id="task-form-title">Create New Task</h3>
 
@@ -301,13 +279,13 @@
 
             <label>Task Title</label>
             <input type="text" id="task-title"
-                   placeholder="Enter task title" required>
+                placeholder="Enter task title" required>
 
             <label>Description</label>
             <textarea id="task-description"
-                      placeholder="Enter task description" required></textarea>
+                placeholder="Enter task description" required></textarea>
 
-            <label>Project</label>
+            <label>Project Name</label>
             <select id="task-project" required></select>
 
             <label>Assigned To</label>
@@ -336,7 +314,7 @@
                 </button>
 
                 <button type="button" class="cancel-btn"
-                        onclick="closeTaskForm()">
+                    onclick="closeTaskForm()">
                     Cancel
                 </button>
             </div>
@@ -344,280 +322,235 @@
         </form>
     </div>
 
-    <!-- Filter tasks -->
-    <div class="project-form-container">
-        <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end;">
+    <!-- FILTERS -->
+    <div class="project-form-container filter-bar">
+        <div><label>Project</label><select id="filter-project"></select></div>
+        <div><label>Status</label>
+            <select id="filter-status">
+                <option value="">All statuses</option>
+                <option value="Pending">To Do</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Completed">Done</option>
+            </select></div>
+        <div><label>Assigned To</label><select id="filter-assignee"></select></div>
+        <button type="button" class="primary-btn" onclick="filterTasks()">Filter</button>
+        <button type="button" class="cancel-btn" onclick="clearTaskFilter()">Clear</button>
+    </div>
 
-            <div style="flex: 1; min-width: 150px;">
-                <label>Project</label>
-                <select id="filter-project"></select>
+    <!-- KANBAN BOARD -->
+    <div class="kanban-board">
+
+        <!-- TO DO COLUMN -->
+        <div class="kanban-column todo-column">
+            <div class="kanban-column-header">
+                <h3>To Do</h3>
+                <span id="todo-count">0</span>
             </div>
 
-            <div style="flex: 1; min-width: 150px;">
-                <label>Status</label>
-                <select id="filter-status">
-                    <option value="">All statuses</option>
-                    <option value="Pending">Pending</option>
-                    <option value="In Progress">In Progress</option>
-                    <option value="Completed">Completed</option>
-                </select>
+            <div id="todo-tasks" class="kanban-task-list">
             </div>
-
-            <div style="flex: 1; min-width: 150px;">
-                <label>Assigned To</label>
-                <select id="filter-assignee"></select>
-            </div>
-
-            <button type="button" class="primary-btn" style="width: auto;" onclick="filterTasks()">Filter</button>
-            <button type="button" class="cancel-btn" style="width: auto;" onclick="clearTaskFilter()">Clear</button>
-
         </div>
+
+        <!-- IN PROGRESS COLUMN -->
+        <div class="kanban-column progress-column">
+            <div class="kanban-column-header">
+                <h3>In Progress</h3>
+                <span id="progress-count">0</span>
+            </div>
+
+            <div id="progress-tasks" class="kanban-task-list">
+            </div>
+        </div>
+
+        <!-- DONE COLUMN -->
+        <div class="kanban-column done-column">
+            <div class="kanban-column-header">
+                <h3>Done</h3>
+                <span id="done-count">0</span>
+            </div>
+
+            <div id="done-tasks" class="kanban-task-list">
+            </div>
+        </div>
+
     </div>
 
-    <!-- Switch between list and board -->
-    <div class="view-toggle">
-        <button type="button" id="list-view-btn" class="toggle-btn active" onclick="showTaskView('list')">List View</button>
-        <button type="button" id="board-view-btn" class="toggle-btn" onclick="showTaskView('board')">Board View</button>
-    </div>
-
-    <!-- Tasks Table -->
-    <div class="table-container" id="task-list-view">
+    <!-- HIDDEN TABLE FOR EXISTING JS COMPATIBILITY -->
+    <div class="table-container" hidden>
         <table>
-            <thead>
-                <tr>
-                    <th>Task</th>
-                    <th>Project</th>
-                    <th>Assigned To</th>
-                    <th>Due Date</th>
-                    <th>Priority</th>
-                    <th>Status</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-
             <tbody id="tasks-table-body"></tbody>
         </table>
-    </div>
-
-    <!-- Board view (3 columns) -->
-    <div id="task-board" class="task-columns" style="display: none;">
-
-        <div class="task-column">
-            <h3 id="board-title-pending">Pending</h3>
-            <div id="board-pending"></div>
-        </div>
-
-        <div class="task-column">
-            <h3 id="board-title-progress">In Progress</h3>
-            <div id="board-progress"></div>
-        </div>
-
-        <div class="task-column">
-            <h3 id="board-title-completed">Completed</h3>
-            <div id="board-completed"></div>
-        </div>
-
     </div>
 
 </section>
 
 
-        <!-- Team Section -->
-        
-<section id="team" class="content-section hidden">
 
-    <div class="section-header">
-        <div>
-            <h2>Team Management</h2>
-            <p>Manage your project team members.</p>
-        </div>
+        <!-- MY TASKS -->
+        <section id="my-tasks" class="content-section" hidden>
 
-        <button class="primary-btn admin-only" onclick="openTeamForm()">
-            + Add Member
-        </button>
-    </div>
+            <div class="section-header">
+                <div>
+                    <h2>My Tasks</h2>
+                    <p>Track tasks assigned to your account.</p>
+                </div>
+            </div>
 
-    <!-- Add Member Form -->
-    <div id="team-form-container" class="project-form-container"
-         style="display: none;">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3 id="my-total-tasks">0</h3>
+                    <p>Total Tasks</p>
+                </div>
 
-        <h3 id="team-form-title">Add Team Member</h3>
+                <div class="stat-card">
+                    <h3 id="my-pending-tasks">0</h3>
+                    <p>Pending Tasks</p>
+                </div>
 
-        <form id="team-form" onsubmit="saveTeamMember(event)">
+                <div class="stat-card">
+                    <h3 id="my-completed-tasks">0</h3>
+                    <p>Completed Tasks</p>
+                </div>
+            </div>
 
-            <label>Full Name</label>
-            <input type="text" id="member-name"
-                   placeholder="Enter full name" required>
+            <div class="table-container">
+                <h3>My Assigned Tasks</h3>
 
-            <label>Email Address</label>
-            <input type="email" id="member-email"
-                   placeholder="Enter email" required>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Task Title</th>
+                            <th>Project</th>
+                            <th>Due Date</th>
+                            <th>Priority</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="my-tasks-table-body"></tbody>
+                </table>
+            </div>
+        </section>
+
+
+        <!-- TEAM MEMBERS -->
+        <section id="team" class="content-section" hidden>
+
+            <div class="section-header">
+                <div>
+                    <h2>Team Members</h2>
+                    <p>View and manage your project team.</p>
+                </div>
+
+                <button class="primary-btn admin-only" onclick="openTeamForm()">
+                    + Add Member
+                </button>
+            </div>
+
+            <div id="team-form-container"
+                class="project-form-container"
+                style="display:none;">
+
+                <h3 id="team-form-title">Add Team Member</h3>
+
+                <form id="team-form" onsubmit="saveTeamMember(event)">
+
+                    <label>Full Name</label>
+                    <input type="text" id="member-name"
+                        placeholder="Enter full name" required>
+
+                    <label>Email Address</label>
+                    <input type="email" id="member-email"
+                        placeholder="Enter email" required>
 
             <label>Password</label>
             <input type="password" id="member-password"
                    placeholder="Only needed when adding a new member (min 6 characters)">
 
-            <label>Role</label>
-            <select id="member-role" required>
-                <option value="Frontend Developer">Frontend Developer</option>
-                <option value="Backend Developer">Backend Developer</option>
-                <option value="UI/UX Designer">UI/UX Designer</option>
-                <option value="Project Manager">Project Manager</option>
-                <option value="Data Analyst">Data Analyst</option>
-            </select>
+                    <label>Role</label>
+                    <select id="member-role" required>
+                        <option value="Frontend Developer">Frontend Developer</option>
+                        <option value="Backend Developer">Backend Developer</option>
+                        <option value="UI/UX Designer">UI/UX Designer</option>
+                        <option value="Project Manager">Project Manager</option>
+                        <option value="Data Analyst">Data Analyst</option>
+                    </select>
 
-            <label>Department</label>
-            <input type="text" id="member-department"
-                   placeholder="Enter department" required>
+                    <label>Department</label>
+                    <input type="text" id="member-department"
+                        placeholder="Enter department" required>
 
-            <div class="form-buttons">
-                <button type="submit" class="primary-btn">Save Member</button>
-                <button type="button" class="cancel-btn"
-                        onclick="closeTeamForm()">Cancel</button>
+                    <div class="form-buttons">
+                        <button type="submit" class="primary-btn">
+                            Save Member
+                        </button>
+                        <button type="button" class="cancel-btn"
+                            onclick="closeTeamForm()">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
             </div>
 
-        </form>
-    </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Department</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="team-table-body"></tbody>
+                </table>
+            </div>
+        </section>
 
-    <!-- Team Members Table -->
-    <div class="table-container">
-        <table>
-            <thead>
-                <tr>
-                    <th>Name</th>
-                    <th>Email</th>
-                    <th>Role</th>
-                    <th>Department</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
 
-            <tbody id="team-table-body"></tbody>
-        </table>
-    </div>
+        <!-- PROFILE & SETTINGS -->
+        <section id="profile" class="content-section" hidden>
 
-</section>
-
-        <!-- My Tasks -->
-        
-<section id="my-tasks" class="content-section hidden">
-
-    <div class="section-header">
-        <div>
-            <h2>My Tasks</h2>
-            <p>View and track your assigned tasks.</p>
-        </div>
-    </div>
-
-    <!-- Task Summary -->
-    <div class="stats-grid">
-
-        <div class="stat-card">
-            <h3 id="my-total-tasks">0</h3>
-            <p>Total Tasks</p>
-        </div>
-
-        <div class="stat-card">
-            <h3 id="my-pending-tasks">0</h3>
-            <p>Pending Tasks</p>
-        </div>
-
-        <div class="stat-card">
-            <h3 id="my-completed-tasks">0</h3>
-            <p>Completed Tasks</p>
-        </div>
-
-    </div>
-
-    <!-- Assigned Tasks -->
-    <div class="table-container">
-        <h3>My Assigned Tasks</h3>
-
-        <table>
-            <thead>
-                <tr>
-                    <th>Task Title</th>
-                    <th>Project</th>
-                    <th>Due Date</th>
-                    <th>Priority</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-
-            <tbody id="my-tasks-table-body"></tbody>
-        </table>
-    </div>
-
-</section>
-
-<!-- Profile -->
-
-         
-<section id="profile" class="content-section" hidden>
-
-    <div class="section-header">
-        <div>
-            <h2>My Profile</h2>
-            <p>View and update your account information.</p>
-        </div>
-    </div>
-
-    <div class="project-form-container">
-
-        <h3>Personal Information</h3>
-
-        <form id="profile-form" onsubmit="updateProfile(event)">
-
-            <label>Full Name</label>
-            <input
-                type="text"
-                id="profile-name"
-                value=""
-                required
-            >
-
-            <label>Email Address</label>
-            <input
-                type="email"
-                id="profile-email"
-                value=""
-                required
-            >
-
-            <label>Role</label>
-            <input
-                type="text"
-                id="profile-role"
-                value="Frontend Developer"
-                required
-            >
-
-            <label>Department</label>
-            <input
-                type="text"
-                id="profile-department"
-                value=""
-                required
-            >
-
-            <div class="form-buttons">
-                <button type="submit" class="primary-btn">
-                    Update Profile
-                </button>
+            <div class="section-header">
+                <div>
+                    <h2>Profile & Settings</h2>
+                    <p>Manage your personal account information.</p>
+                </div>
             </div>
 
-        </form>
+            <div class="project-form-container">
+                <h3>Personal Information</h3>
 
-    </div>
+                <form id="profile-form" onsubmit="updateProfile(event)">
 
-</section>
+                    <label>Full Name</label>
+                    <input type="text" id="profile-name"
+                        placeholder="Your full name" required>
 
+                    <label>Email Address</label>
+                    <input type="email" id="profile-email"
+                        placeholder="Your email address" required>
+
+                    <label>Role</label>
+                    <input type="text" id="profile-role"
+                        placeholder="Your role" readonly>
+
+                    <label>Department</label>
+                    <input type="text" id="profile-department"
+                        placeholder="Your department">
+
+                    <div class="form-buttons">
+                        <button type="submit" class="primary-btn">
+                            Update Profile
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
 
     </main>
-
 </div>
 
 <script src="app.js"></script>
-
 </body>
 </html>
